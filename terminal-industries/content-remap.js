@@ -633,6 +633,13 @@ header .logo-link .logo>*{display:none!important}
 .logo-grid-wrapper .logo .slot__wrapper img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 .quote-block{text-shadow:0 2px 16px rgba(4,12,36,.6)!important}
 .big-image-content .media-wrapper{filter:brightness(.72) saturate(1.05)!important}
+
+.product-grid:not(.product-grid--dark) .product-grid__eyebrow{color:#4a5568!important}
+.label.label-5{color:#4a5568!important}
+.roi-calculator__label,.roi-calculator__slider-label{color:#4a5568!important}
+.tab:not(.is-active),.tab-button:not(.tab-button--active){color:#4a5568!important;border-color:#9aa4b2!important}
+.card-content__wrapper.lime,.card-content__wrapper.lime .card-subtitle,.card-content__wrapper.lime .card-title-expanded,.card-content__wrapper.lime .card-description,.card-content__wrapper.lime .card-description p{color:#061235!important}
+.contact-text{color:#c9d6e8!important}
 `;
 
 const DISABLE_LINKS_SCRIPT = `(function(){var pageMap={};function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(pageMap[h])a.setAttribute('href',pageMap[h]);else if(h&&h!=='/'&&!String(h).startsWith('#')&&!String(h).endsWith('.html')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html')){e.preventDefault();window.location.href=h;}},true);document.addEventListener('auxclick',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
