@@ -98,12 +98,17 @@ const server = http.createServer(async (req, res) => {
   try { urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { res.writeHead(400); return res.end('Bad request'); }
 
-  // Route payloads are not part of the archive; fetch them from the live site.
+  // Only the home page is open in this preview. Other route payloads are blocked.
   if (urlPath.endsWith('/_payload.json')) {
+    const route = urlPath.replace(/\/_payload\.json$/, '') || '/';
+    if (route !== '/' && route !== '/index.html') {
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end('{"error":"not found"}');
+    }
     try {
       const r = await fetch('https://terminal-industries.com' + urlPath);
       if (r.ok) {
-        const text = remapJsonText(await r.text(), urlPath.replace(/\/_payload\.json$/, '') || '/');
+        const text = remapJsonText(await r.text(), route);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
         return res.end(text);
       }
@@ -182,7 +187,11 @@ const server = http.createServer(async (req, res) => {
 
   const file = safeJoin(ROOT, urlPath.replace(/^\/+/, ''));
   if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
-    if (/\.html?$/i.test(file)) return serveLocalHtml(res, urlPath);
+    if (/\.html?$/i.test(file)) {
+      if (isRoot) return serveLocalHtml(res, '/');
+      res.writeHead(302, { Location: '/' });
+      return res.end();
+    }
     return sendFile(res, file);
   }
 
@@ -192,14 +201,10 @@ const server = http.createServer(async (req, res) => {
     return res.end('404 Not found: ' + urlPath);
   }
 
-  // Subpage route: serve the page HTML from the live site with tracking removed,
-  // so direct links and reloads work. Fall back to the local app shell.
+  // Home-only preview: every other route goes back to the home page.
   if (!isRoot) {
-    const page = await fetchLivePage(urlPath);
-    if (page) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      return res.end(page);
-    }
+    res.writeHead(302, { Location: '/' });
+    return res.end();
   }
   serveLocalHtml(res, '/');
 });

@@ -46,13 +46,13 @@ const MEDIA_MAP = {
   'logo-stripe.png': CLIENTS.c4,
   'db-schenker-2.svg': CLIENTS.welspun,
   '8vc.svg': CLIENTS.jindal,
-  'gartner.svg': '/static/neutralatom/LG.png',
+  'gartner.svg': '/static/neutralatom/iso-9001.svg',
   // Feature / resource / quote images
   'gate-entry.jpg': PROJECTS.smg,
   'yard.png': PROJECTS.ym,
   'dock-doors.png': PROJECTS.slac,
   'r.webp': PROJECTS.lmd,
-  'quote-image.jpg': PROJECTS.about,
+  'quote-image.jpg': '/static/neutralatom/review-bg.jpg',
   'events.png': PROJECTS.om,
   'resources.png': PROJECTS.smg,
   'security-pr-social-post-1.jpg': PROJECTS.smg,
@@ -390,6 +390,7 @@ const HOME_MAP = {
   'Technical Index': 'Sitemap',
   '2025 Market Guide': 'ISO 9001:2016',
   'Featured Vendor': 'Global Certificate',
+  'Gartner': 'ISO 9001:2016 Certified',
   'TECHNOLOGY': 'SOLUTIONS',
   'Technology': 'Solutions',
   'COMPANY': 'COMPANY',
@@ -572,6 +573,13 @@ function isTechnical(s) {
   return false;
 }
 
+function mapColors(s) {
+  return s
+    .replace(/#abff02/gi, '#1fb5c7')
+    .replace(/#052424/gi, '#0b1b4a')
+    .replace(/#fb6b3c/gi, '#fab90a');
+}
+
 function remapValue(v) {
   if (typeof v === 'string') {
     if (/\bterminal-industries\.com|rejouice\.com|linkedin\.com\/company\/terminal|youtube\.com\/@?Terminal|x\.com\/Terminal/i.test(v) || /@[^ ]*terminal/i.test(v)) {
@@ -582,6 +590,7 @@ function remapValue(v) {
       if (mapped !== v) return mapped;
       if (/^(?:https?:)?\/\//i.test(v.trim())) return mapUrl(v);
     }
+    v = mapColors(v);
     if (isTechnical(v)) return v;
     const out = remapHuman(v);
     return out;
@@ -603,13 +612,34 @@ function isHomePath(p) {
   return clean === '' || clean === '/index.html' || clean === '/index';
 }
 
+const NA_CSS = `
+:root{--c-lime:#1fb5c7;--c-dark-green:#0b1b4a;--c-dark-green-05:rgba(11,27,74,.05);--c-dark-green-15:rgba(11,27,74,.15);--c-dark-green-20:rgba(11,27,74,.2);--c-orange:#fab90a;--c-dirty-white:#f2f6fa;--c-gray:#3d4658;--base-color:rgba(11,27,74,1)}
+.credits{display:none!important}
+header .inner{background-color:rgba(11,27,74,.86)!important;box-shadow:0 10px 34px rgba(6,18,53,.28)!important}
+.cta-button--primary{background-color:#1fb5c7!important;color:#061235!important}
+.cta-button--secondary{background-color:#fab90a!important;color:#061235!important}
+.cta-button--tertiary{background-color:#eef5f8!important;color:#0b1b4a!important}
+header .logo-link .logo{display:block!important;width:174px!important;height:44px!important;padding:6px 10px!important;box-sizing:border-box!important;background-color:#ffffff!important;background-image:url("/static/neutralatom/logo-1.png")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;background-origin:content-box!important;border-radius:8px!important;-webkit-mask:none!important;mask:none!important;flex:none!important}
+header .logo-link .logo>*{display:none!important}
+.mobile-drawer-logo-icon{display:block!important;width:152px!important;height:34px!important;background:url("/static/neutralatom/LG.png") left center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
+.mobile-drawer-logo-icon>*{display:none!important}
+.terminal-logo{display:block!important;width:10.5rem!important;height:2.35rem!important;background:url("/static/neutralatom/LG.png") left center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
+.terminal-logo>*{display:none!important}
+.logo-grid-wrapper .logo .slot__wrapper .image{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;--logo-scale:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.logo-grid-wrapper .logo .slot__wrapper img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.quote-block{text-shadow:0 2px 16px rgba(4,12,36,.6)!important}
+.big-image-content .media-wrapper{filter:brightness(.72) saturate(1.05)!important}
+`;
+
+const DISABLE_LINKS_SCRIPT = `(function(){function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(h!=='/'&&!(h||'').startsWith('#')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))e.preventDefault();},true);document.addEventListener('auxclick',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
+
 function remapHtml(html, urlPath) {
   if (!isHomePath(urlPath)) return html;
 
-  // Remove the Rejouice design credit and hide it in CSS as a safeguard.
+  // Remove the Rejouice design credit and add Neutral Atom theme, logo, logo-wall and link-lock styles.
   html = html.replace(/<div class="credits[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
   if (!html.includes('na-hide-credit')) {
-    html = html.replace(/<\/head>/i, '<style id="na-hide-credit">.credits{display:none!important}header .logo,.mobile-drawer-logo-icon,.terminal-logo{background-color:currentColor!important;-webkit-mask:url("/static/neutralatom/LG.png") center/contain no-repeat;mask:url("/static/neutralatom/LG.png") center/contain no-repeat}header .logo>*,.mobile-drawer-logo-icon>*,.terminal-logo>*{display:none!important}</style></head>');
+    html = html.replace(/<\/head>/i, '<style id="na-hide-credit">' + NA_CSS + '</style><script id="na-link-lock">' + DISABLE_LINKS_SCRIPT + '</script></head>');
   }
 
   // Transform the embedded Nuxt data payload.
@@ -629,8 +659,13 @@ function remapHtml(html, urlPath) {
 
     // Media in src/srcset/poster and meta content attributes.
     seg = seg.replace(/(\b(?:src|srcset|data-src|poster)=")([^"]*)(")/gi, (m, a, val, c) => a + mapMediaUrls(mapUrl(val)) + c);
-    // External links: domains and social links.
-    seg = seg.replace(/(\bhref=")([^"]*)(")/gi, (m, a, val, c) => a + mapUrl(decodeEntities(val)) + c);
+    // Home-only preview: disable every link target so no other page opens.
+    seg = seg.replace(/<a\b[^>]*>/gi, (tag) => {
+      let t = tag.replace(/\bhref="[^"]*"/i, 'href="/"');
+      if (!/\bhref=/i.test(t)) t = t.replace(/^<a\b/i, '<a href="/"');
+      t = t.replace(/\s+target="_blank"/gi, '');
+      return t;
+    });
     seg = seg.replace(/(<meta\b[^>]*\bcontent=")([^"]*)("[^>]*>)/gi, (m, a, val, c) => a + mapUrl(mapMediaUrls(val)) + c);
 
     // Text-visible attributes.
@@ -657,8 +692,12 @@ function remapHtml(html, urlPath) {
     return a + escapeAttr(remapHuman(d)) + c;
   });
 
-  // Remove the remaining design-credit name from inline CSS.
+  // Remove the remaining design-credit name from inline CSS and apply Neutral Atom colors inline.
   html = html.replace(/rejouice/gi, 'neutralatom');
+  html = mapColors(html)
+    .replace(/rgba\(171,\s*255,\s*2,/gi, 'rgba(31,181,199,')
+    .replace(/rgba\(5,\s*36,\s*36,/gi, 'rgba(11,27,74,')
+    .replace(/rgba\(251,\s*107,\s*60,/gi, 'rgba(250,185,10,');
 
   return html;
 }
