@@ -189,8 +189,7 @@ const server = http.createServer(async (req, res) => {
   if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
     if (/\.html?$/i.test(file)) {
       if (isRoot) return serveLocalHtml(res, '/');
-      res.writeHead(302, { Location: '/' });
-      return res.end();
+      return sendFile(res, file);
     }
     return sendFile(res, file);
   }

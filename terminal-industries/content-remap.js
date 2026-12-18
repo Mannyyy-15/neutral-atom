@@ -631,7 +631,7 @@ header .logo-link .logo>*{display:none!important}
 .big-image-content .media-wrapper{filter:brightness(.72) saturate(1.05)!important}
 `;
 
-const DISABLE_LINKS_SCRIPT = `(function(){function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(h!=='/'&&!(h||'').startsWith('#')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))e.preventDefault();},true);document.addEventListener('auxclick',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
+const DISABLE_LINKS_SCRIPT = `(function(){var pageMap={'/about':'/about.html','/system':'/solutions.html','/markets':'/product.html','/smart-yard-tm-yms':'/yard.html','/terminal-across-your-operation':'/in-plant-logistics.html','/the-agentic-ai-yard':'/smart-gate.html','/yos-vs-yms':'/yard.html','/why-terminal':'/about.html','/all-resources':'/product.html','/careers':'/contact.html','/privacy-policy':'/about.html','/security':'/about.html'};function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(pageMap[h])a.setAttribute('href',pageMap[h]);else if(h&&h!=='/'&&!String(h).startsWith('#')&&!String(h).endsWith('.html')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html')){e.preventDefault();window.location.href=h;}},true);document.addEventListener('auxclick',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
 
 function remapHtml(html, urlPath) {
   if (!isHomePath(urlPath)) return html;
@@ -666,10 +666,66 @@ function remapHtml(html, urlPath) {
 
     // Media in src/srcset/poster and meta content attributes.
     seg = seg.replace(/(\b(?:src|srcset|data-src|poster)=")([^"]*)(")/gi, (m, a, val, c) => a + mapMediaUrls(mapUrl(val)) + c);
-    // Home-only preview: disable every link target so no other page opens.
+    // Map Terminal routes to the Neutral Atom pages created for this site.
+    const ROUTE_PAGE_MAP = {
+      '/': '/',
+      '/about': '/about.html',
+      '/system': '/solutions.html',
+      '/markets': '/product.html',
+      '/contact': '/contact.html',
+      '/demo-landing-page': '/request-quote.html',
+      '/smart-yard-tm-yms': '/yard.html',
+      '/terminal-across-your-operation': '/in-plant-logistics.html',
+      '/the-agentic-ai-yard': '/smart-gate.html',
+      '/yos-vs-yms': '/yard.html',
+      '/why-terminal': '/about.html',
+      '/all-resources': '/product.html',
+      '/careers': '/contact.html',
+      '/privacy-policy': '/about.html',
+      '/security': '/about.html',
+      '/what-is-terminal-yos': '/in-plant-logistics.html',
+      '/terminal-at-the-gate': '/smart-gate.html',
+      '/terminal-in-the-yard': '/yard.html',
+      '/terminal-at-the-dock': '/smart-loading.html',
+      '/terminal-ai-computer-vision': '/bulker.html',
+      '/yard-security': '/bulker.html',
+      '/modules/gate-management': '/smart-gate.html',
+      '/modules/carrier-risk-assessment-and-driver-id': '/smart-weighbridge.html',
+      '/modules/dispatch-and-spotter-orchestration': '/in-plant-logistics.html',
+      '/modules/yard-visibility': '/yard.html',
+      '/modules/load-verification': '/smart-loading.html',
+      '/modules/carrier-appointments': '/order-management.html',
+      '/resources': '/product.html',
+      '/events': '/about.html',
+      '/all-resources/lights-out-yard-episode-5': '/product.html',
+      '/get-more-out-of-your-wms-and-tms': '/product.html',
+      '/top-yard-problems/real-time-visibility': '/solutions.html',
+      '/top-yard-problems/inefficient-operations': '/solutions.html',
+      '/top-yard-problems/high-operational-costs': '/solutions.html',
+      '/top-yard-problems/poor-customer-experience': '/solutions.html',
+      '/top-yard-problems/security-safety-and-fraud': '/solutions.html',
+      '/top-yard-problems/lack-of-supply-chain-resilience': '/solutions.html',
+      '/top-yard-problems/slow-technology-adoption': '/solutions.html',
+      '/top-yard-problems/meeting-sustainability-targets': '/solutions.html',
+      '/top-yard-problems/labor-shortages-and-workforce-issues': '/solutions.html',
+      '/top-yard-problems/lack-of-integration-and-data': '/solutions.html',
+      '/yard-security-grader': '/product.html',
+      '/yard-efficiency-calculator': '/product.html'
+    };
     seg = seg.replace(/<a\b[^>]*>/gi, (tag) => {
-      let t = tag.replace(/\bhref="[^"]*"/i, 'href="/"');
-      if (!/\bhref=/i.test(t)) t = t.replace(/^<a\b/i, '<a href="/"');
+      const m = tag.match(/\bhref="([^"]*)"/i);
+      const href = m ? m[1] : '';
+      let mapped = '/';
+      if (href.startsWith('#')) mapped = href;
+      else if (ROUTE_PAGE_MAP[href]) mapped = ROUTE_PAGE_MAP[href];
+      else if (href.endsWith('.html')) mapped = href;
+      else if (href.startsWith('/markets/')) mapped = '/product.html';
+      else if (href.startsWith('/resources/')) mapped = '/product.html';
+      else if (href.startsWith('/top-yard-problems/')) mapped = '/solutions.html';
+      else if (href.startsWith('/modules/')) mapped = '/solutions.html';
+      else if (href.startsWith('http')) mapped = 'https://www.neutralatom.com/contact.html';
+      let t = tag.replace(/\bhref="[^"]*"/i, 'href="' + mapped + '"');
+      if (!/\bhref=/i.test(t)) t = t.replace(/^<a\b/i, '<a href="' + mapped + '"');
       t = t.replace(/\s+target="_blank"/gi, '');
       return t;
     });
