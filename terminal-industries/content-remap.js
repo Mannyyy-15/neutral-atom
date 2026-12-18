@@ -638,6 +638,13 @@ function remapHtml(html, urlPath) {
 
   // Remove the Rejouice design credit and add Neutral Atom theme, logo, logo-wall and link-lock styles.
   html = html.replace(/<div class="credits[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
+  // Remove remaining Terminal Industries URLs and schema/company names from the page source.
+  html = html.replace(/https?:\/\/jobs\.ashbyhq\.com\/terminal-industries[^"'\s]*/gi, 'https://www.neutralatom.com/contact.html');
+  html = html.replace(/https?:\/\/(?:www\.)?terminal-industries\.com\/?/gi, 'https://www.neutralatom.com/');
+  html = html.replace(/Terminal Yard Operating System \| The New Industry Standard in Yard Operations/g, 'Neutral Atom | Industrial Automation Solutions | Smart Weighbridge & Smart Loading');
+  html = html.replace(/Terminal Industries/g, 'Neutral Atom');
+  html = html.replace(/https?:\/\/(?:www\.)?linkedin\.com\/company\/terminal-industries[^"'\s]*/gi, 'https://www.neutralatom.com/contact.html');
+  html = html.replace(/terminal-industries/gi, 'neutralatom');
   if (!html.includes('na-hide-credit')) {
     html = html.replace(/<\/head>/i, '<style id="na-hide-credit">' + NA_CSS + '</style><script id="na-link-lock">' + DISABLE_LINKS_SCRIPT + '</script></head>');
   }

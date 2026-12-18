@@ -4,3 +4,4 @@ node_modules/
 *.log
 .tmp_preview/
 .tmp_pages/
+/freebuff-sites-build/
