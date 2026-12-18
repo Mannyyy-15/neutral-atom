@@ -657,6 +657,9 @@ function remapHtml(html, urlPath) {
     return a + escapeAttr(remapHuman(d)) + c;
   });
 
+  // Remove the remaining design-credit name from inline CSS.
+  html = html.replace(/rejouice/gi, 'neutralatom');
+
   return html;
 }
 
