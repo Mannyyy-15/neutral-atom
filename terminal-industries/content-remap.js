@@ -71,8 +71,8 @@ const HOME_MAP = {
     'Neutral Atom | Industrial Automation Solutions | Smart Weighbridge & Smart Loading',
   'Max throughput. Easy-to-use. Rapid ROI. Terminal Yard Operating System is the only AI-native, fully-integrated platform for the yard of the future. ':
     'Neutral Atom is an R&D company specialising in industrial automation, smart weighbridge, smart loading, packing plant automation, yard management, smart gate and in-plant logistics solutions.',
-  'Copyright Terminal Industries © 2025 All Rights Reserved': 'Copyright © Neutral Atom. All rights reserved.',
-  'Copyright Terminal Industries © 2025 All Rights Reserved ': 'Copyright © Neutral Atom. All rights reserved.',
+  'Copyright Terminal Industries © 2025 All Rights Reserved': '',
+  'Copyright Terminal Industries © 2025 All Rights Reserved ': '',
   'Terminal Yard Operating System': 'Neutral Atom Industrial Automation',
 
   // Header and repeated calls to action
@@ -591,6 +591,10 @@ function remapValue(v) {
       if (/^(?:https?:)?\/\//i.test(v.trim())) return mapUrl(v);
     }
     v = mapColors(v);
+    if (/terminal/i.test(v)) v = v.replace(/Terminal Industries/gi, 'Neutral Atom').replace(/Terminal/g, 'Neutral Atom').replace(/terminal/g, 'neutralatom');
+    if (/rejouice/i.test(v)) v = v.replace(/Rejouice/gi, 'Neutral Atom').replace(/rejouice/gi, 'neutralatom');
+    if (/\byos\b/i.test(v)) v = v.replace(/yos/gi, 'neutralatom');
+    if (/copyright/i.test(v)) return '';
     if (isTechnical(v)) return v;
     const out = remapHuman(v);
     return out;
@@ -623,15 +627,15 @@ header .logo-link .logo{display:block!important;width:174px!important;height:44p
 header .logo-link .logo>*{display:none!important}
 .mobile-drawer-logo-icon{display:block!important;width:152px!important;height:34px!important;background:url("/static/neutralatom/LG.png") left center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
 .mobile-drawer-logo-icon>*{display:none!important}
-.terminal-logo{display:block!important;width:10.5rem!important;height:2.35rem!important;background:url("/static/neutralatom/LG.png") left center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
-.terminal-logo>*{display:none!important}
+.neutralatom-logo{display:block!important;width:10.5rem!important;height:2.35rem!important;background:url("/static/neutralatom/LG.png") left center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important}
+.neutralatom-logo>*{display:none!important}
 .logo-grid-wrapper .logo .slot__wrapper .image{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;--logo-scale:1!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .logo-grid-wrapper .logo .slot__wrapper img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 .quote-block{text-shadow:0 2px 16px rgba(4,12,36,.6)!important}
 .big-image-content .media-wrapper{filter:brightness(.72) saturate(1.05)!important}
 `;
 
-const DISABLE_LINKS_SCRIPT = `(function(){var pageMap={'/about':'/about.html','/system':'/solutions.html','/markets':'/product.html','/smart-yard-tm-yms':'/yard.html','/terminal-across-your-operation':'/in-plant-logistics.html','/the-agentic-ai-yard':'/smart-gate.html','/yos-vs-yms':'/yard.html','/why-terminal':'/about.html','/all-resources':'/product.html','/careers':'/contact.html','/privacy-policy':'/about.html','/security':'/about.html'};function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(pageMap[h])a.setAttribute('href',pageMap[h]);else if(h&&h!=='/'&&!String(h).startsWith('#')&&!String(h).endsWith('.html')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html')){e.preventDefault();window.location.href=h;}},true);document.addEventListener('auxclick',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
+const DISABLE_LINKS_SCRIPT = `(function(){var pageMap={};function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(pageMap[h])a.setAttribute('href',pageMap[h]);else if(h&&h!=='/'&&!String(h).startsWith('#')&&!String(h).endsWith('.html')){a.setAttribute('href','/');a.removeAttribute('target');}});document.querySelectorAll('.footer .gartner-text').forEach(function(el){if(el.textContent.indexOf('Yard Management')>-1)el.innerHTML='ISO 9001:2016<br>Certified Quality<br>Global Certificate';});}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html')){e.preventDefault();window.location.href=h;}},true);document.addEventListener('auxclick',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(String(h).endsWith('.html'))e.preventDefault();},true);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});fix();})();`;
 
 function remapHtml(html, urlPath) {
   if (!isHomePath(urlPath)) return html;
@@ -732,7 +736,7 @@ function remapHtml(html, urlPath) {
     seg = seg.replace(/(<meta\b[^>]*\bcontent=")([^"]*)("[^>]*>)/gi, (m, a, val, c) => a + mapUrl(mapMediaUrls(val)) + c);
 
     // Text-visible attributes.
-    seg = seg.replace(/(\b(?:alt|title|aria-label|placeholder)=")([^"]*)(")/gi, (m, a, val, c) => {
+    seg = seg.replace(/(\b(?:alt|title|aria-label|placeholder|value)=")([^"]*)(")/gi, (m, a, val, c) => {
       const d = decodeEntities(val);
       if (/^(?:https?:|\/|#)/i.test(d.trim())) return a + val + c;
       return a + escapeAttr(remapHuman(d)) + c;
@@ -756,11 +760,24 @@ function remapHtml(html, urlPath) {
   });
 
   // Remove the remaining design-credit name from inline CSS and apply Neutral Atom colors inline.
+  html = html.replace(/terminal-logo/gi, 'neutralatom-logo');
+  html = html.replace(/Copyright Neutral Atom © 2025 All Rights Reserved/gi, '');
   html = html.replace(/rejouice/gi, 'neutralatom');
   html = mapColors(html)
     .replace(/rgba\(171,\s*255,\s*2,/gi, 'rgba(31,181,199,')
     .replace(/rgba\(5,\s*36,\s*36,/gi, 'rgba(11,27,74,')
     .replace(/rgba\(251,\s*107,\s*60,/gi, 'rgba(250,185,10,');
+
+  // Sanitize hidden Terminal/Rejouice/YOS/copyright strings inside script bodies.
+  html = html.replace(/<script[\s\S]*?<\/script>/gi, (script) => script
+    .replace(/Terminal Industries/gi, 'Neutral Atom')
+    .replace(/Terminal/g, 'Neutral Atom')
+    .replace(/terminal/g, 'neutralatom')
+    .replace(/Rejouice/gi, 'Neutral Atom')
+    .replace(/rejouice/gi, 'neutralatom')
+    .replace(/YOS/gi, 'Neutral Atom')
+    .replace(/yos/gi, 'neutralatom')
+    .replace(/Copyright[^<]*All Rights Reserved/gi, ''));
 
   return html;
 }
