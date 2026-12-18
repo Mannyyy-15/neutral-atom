@@ -3,6 +3,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { remapHtml, remapJsonText } = require('./content-remap');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 4173;
@@ -34,6 +35,20 @@ function sendFile(res, file, status = 200) {
     'Cache-Control': 'no-cache',
   });
   fs.createReadStream(file).pipe(res);
+}
+
+function sendHtml(res, html, status = 200) {
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-cache',
+  });
+  res.end(html);
+}
+
+function serveLocalHtml(res, routePath) {
+  const file = path.join(ROOT, 'index.html');
+  const html = fs.readFileSync(file, 'utf8');
+  sendHtml(res, remapHtml(html, routePath));
 }
 
 function safeJoin(base, target) {
@@ -69,8 +84,8 @@ async function fetchLivePage(urlPath) {
   try {
     const r = await fetch('https://terminal-industries.com' + urlPath, { headers: { accept: 'text/html' } });
     if (!r.ok) return null;
-    const html = cleanTracking(await r.text());
-    return html;
+    const raw = cleanTracking(await r.text());
+    return remapHtml(raw, urlPath);
   } catch (e) { return null; }
 }
 
@@ -88,9 +103,9 @@ const server = http.createServer(async (req, res) => {
     try {
       const r = await fetch('https://terminal-industries.com' + urlPath);
       if (r.ok) {
-        const buf = Buffer.from(await r.arrayBuffer());
+        const text = remapJsonText(await r.text(), urlPath.replace(/\/_payload\.json$/, '') || '/');
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-        return res.end(buf);
+        return res.end(text);
       }
     } catch (e) { /* fall through to 404 */ }
     res.writeHead(404); return res.end('Not found');
@@ -167,6 +182,7 @@ const server = http.createServer(async (req, res) => {
 
   const file = safeJoin(ROOT, urlPath.replace(/^\/+/, ''));
   if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
+    if (/\.html?$/i.test(file)) return serveLocalHtml(res, urlPath);
     return sendFile(res, file);
   }
 
@@ -185,9 +201,9 @@ const server = http.createServer(async (req, res) => {
       return res.end(page);
     }
   }
-  sendFile(res, path.join(ROOT, 'index.html'));
+  serveLocalHtml(res, '/');
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Terminal Industries archive running at http://${HOST}:${PORT}/`);
+  console.log(`Neutral Atom site running at http://${HOST}:${PORT}/`);
 });
