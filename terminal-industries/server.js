@@ -1,9 +1,9 @@
-// Minimal static server for the saved Terminal Industries site.
+// Minimal static server for the Neutral Atom site.
 // Serves static files and falls back to index.html for SPA routes.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { remapHtml, remapJsonText } = require('./content-remap');
+const { remapHtml, remapJsonText, lockHtmlLinks } = require('./content-remap');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 4173;
@@ -189,7 +189,7 @@ const server = http.createServer(async (req, res) => {
   if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
     if (/\.html?$/i.test(file)) {
       if (isRoot) return serveLocalHtml(res, '/');
-      return sendFile(res, file);
+      return sendHtml(res, lockHtmlLinks(fs.readFileSync(file, 'utf8')));
     }
     return sendFile(res, file);
   }
